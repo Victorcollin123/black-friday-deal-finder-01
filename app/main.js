@@ -19,6 +19,7 @@ function params() {
     cat: q.get("cat") || "",
     store: q.get("store") || "",
     min: Number(q.get("min") || 0),
+    max: Number(q.get("max") || 0),
     verdict: q.get("verdict") || "",
     sort: q.get("sort") || "discount",
   };
@@ -30,6 +31,7 @@ function applyFilters(list, p) {
   if (p.cat) out = out.filter((d) => d.category === p.cat);
   if (p.store) out = out.filter((d) => d.store === p.store);
   if (p.min) out = out.filter((d) => discountPct(d) >= p.min);
+  if (p.max) out = out.filter((d) => d.price <= p.max);
   if (p.verdict) out = out.filter((d) => d.verdict === p.verdict);
   if (p.sort === "discount") out.sort((a, b) => discountPct(b) - discountPct(a));
   else if (p.sort === "saving") out.sort((a, b) => saving(b) - saving(a));
@@ -60,6 +62,10 @@ function filterBar(p) {
       ${opt("0", "Any discount", p.min === 0 ? "0" : "")}
       ${[20, 30, 40, 50].map((n) => opt(String(n), n + "% off or more", p.min === n ? String(n) : "")).join("")}
     </select>
+    <select name="max" aria-label="Maximum price">
+      ${opt("0", "Any price", p.max === 0 ? "0" : "")}
+      ${[50, 100, 200, 500].map((n) => opt(String(n), "Under $" + n, p.max === n ? String(n) : "")).join("")}
+    </select>
     <select name="verdict" aria-label="Verdict"><option value="">Any verdict</option>${VERDICTS.map((v) => opt(v, v, p.verdict)).join("")}</select>
     <select name="sort" aria-label="Sort by">
       ${opt("discount", "Biggest discount first", p.sort)}
@@ -84,6 +90,16 @@ function listPage() {
     <p class="contents">In this finder: the deepest cuts · every store's sale dates · how each deal was checked · the deals that are not discounts · what to check before you buy</p>
   </section>
   ${statsBar(list)}
+  <nav class="chips" aria-label="Quick filters">
+    <span>Quick picks:</span>
+    <a href="#/?max=50">Under $50</a>
+    <a href="#/?min=50">50% off or more</a>
+    <a href="#/?verdict=NEW%20LOW">New lows only</a>
+    <a href="#/?cat=TVs">TVs</a>
+    <a href="#/?cat=Laptops">Laptops</a>
+    <a href="#/?cat=Audio">Audio</a>
+    <a href="#/?sort=saving">Biggest savings</a>
+  </nav>
   ${filterBar(p)}
   <section class="top5"><h3>Deepest cuts right now</h3><ol>${top.map((d) => `<li><a href="#/deal/${d.id}">${esc(d.title)}</a> — ${esc(d.store)} <strong>${money(d.price)}</strong> <s>${money(d.was)}</s> (-${discountPct(d)}%, ${esc(d.verdict)})</li>`).join("")}</ol></section>
   ${list.length ? `<div class="grid">${list.map(dealCard).join("")}</div>` : `<p class="empty">No deals match those filters. <a href="#/">Show all ${deals.length} deals</a>.</p>`}

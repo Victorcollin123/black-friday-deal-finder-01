@@ -24,6 +24,12 @@ header nav a:hover { color: #fca311; }
 .stats strong { display: block; font-size: 1.35rem; color: #14213d; }
 .stats span { font-size: .8rem; color: #5b6b7c; }
 
+/* Quick picks */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; font-size: .92rem; }
+.chips span { font-weight: 700; color: #14213d; }
+.chips a { background: #fff; border: 1px solid #c9c2ae; border-radius: 20px; padding: 5px 12px; text-decoration: none; color: #14213d; font-weight: 600; }
+.chips a:hover { background: #14213d; color: #fca311; }
+
 /* Filters */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; background: #fff; border: 1px solid #e3dcc9; border-radius: 10px; padding: 12px; margin-bottom: 16px; align-items: center; }
 .filters input[type="search"] { flex: 2 1 220px; padding: 9px 10px; border: 1px solid #c9c2ae; border-radius: 8px; font-size: 1rem; }

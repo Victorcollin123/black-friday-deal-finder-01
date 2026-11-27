@@ -6,8 +6,9 @@ A static Black Friday and Cyber Monday deal finder: 50 real deals across
 12 categories and 10 stores, every price read at the store or a deals
 source on Friday 27 November 2026 (Black Friday itself), with a verdict on
 whether each one is really a deal. Search and filters by text, category,
-store, minimum discount and verdict; sorting by biggest discount, biggest
-saving, lowest price or name; a page for every deal with its evidence,
+store, minimum discount, maximum price and verdict; sorting by biggest discount, biggest
+saving, lowest price or name; quick-pick chips (Under $50, 50% off or more,
+New lows only, TVs, Laptops, Audio, Biggest savings); a page for every deal with its evidence,
 check time and source; and a guide page with the checking method, every
 store's sale dates, the deals that are not discounts, and what to check
 before you buy. Static files under `app/`, no network request at run
