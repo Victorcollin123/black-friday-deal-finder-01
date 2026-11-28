@@ -1,9 +1,8 @@
-// A tiny static server for app/ while developing the deal finder (Node 22,
-// standard library only): `node serve.ts` serves app/ on
-// http://localhost:8080 (`--port <n>` for another port). It sends the MIME
-// types a browser needs and refuses any path outside app/. Development
-// convenience only — the entry itself is static files, no server needed.
-
+// A tiny static server for app/ (Node 22, standard library only), so the site can be
+// run locally without a build step: `node serve.ts` serves app/ on http://localhost:8080
+// (`--port <n>` for another port). It sends the MIME types a browser needs, refuses any
+// path outside app/, and otherwise does nothing clever: this is a development
+// convenience, not a web server for the internet.
 import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
@@ -11,9 +10,9 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("./app", import.meta.url)));
 const args = process.argv.slice(2);
-const portFlag = args.indexOf("--port");
-const wanted = portFlag === -1 ? 8080 : Number(args[portFlag + 1]);
-const port = Number.isInteger(wanted) && wanted > 0 && wanted < 65536 ? wanted : 8080;
+const portIndex = args.indexOf("--port");
+const requested = portIndex === -1 ? 8080 : Number(args[portIndex + 1]);
+const port = Number.isInteger(requested) && requested > 0 && requested < 65536 ? requested : 8080;
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -29,36 +28,24 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
-createServer((request, response) => {
-  const url = new URL(request.url ?? "/", "http://localhost");
-  let pathname;
+createServer((req, res) => {
+  const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
+  const filePath = resolve(join(root, normalize(urlPath === "/" ? "index.html" : urlPath)));
+  if (!filePath.startsWith(root + sep) && filePath !== root) {
+    res.writeHead(403);
+    res.end("Forbidden");
+    return;
+  }
+  let target = filePath;
   try {
-    pathname = decodeURIComponent(url.pathname);
+    if (statSync(target).isDirectory()) target = join(target, "index.html");
   } catch {
-    response.writeHead(400).end("bad request");
+    res.writeHead(404);
+    res.end("Not found");
     return;
   }
-  if (pathname.endsWith("/")) pathname += "index.html";
-  const file = resolve(join(root, normalize(pathname)));
-  if (file !== root && !file.startsWith(root + sep)) {
-    response.writeHead(403).end("forbidden");
-    return;
-  }
-  let size;
-  try {
-    const stats = statSync(file);
-    if (!stats.isFile()) throw new Error("not a file");
-    size = stats.size;
-  } catch {
-    response.writeHead(404).end("not found");
-    return;
-  }
-  response.writeHead(200, {
-    "content-type": MIME[extname(file).toLowerCase()] ?? "application/octet-stream",
-    "content-length": size,
-    "cache-control": "no-store",
-  });
-  createReadStream(file).pipe(response);
-}).listen(port, "127.0.0.1", () => {
-  console.log(`app/ is on http://localhost:${port}`);
+  res.writeHead(200, { "content-type": MIME[extname(target)] || "application/octet-stream" });
+  createReadStream(target).pipe(res);
+}).listen(port, () => {
+  console.log(`Serving app/ at http://localhost:${port}`);
 });
